@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Library - Nexus</title>
+    <style>
+        body { background: #0b0e14; color: white; font-family: sans-serif; margin: 0; }
+        .watermark { 
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); 
+            font-size: 12vw; color: rgba(255,255,255,0.02); pointer-events: none; z-index: -1; 
+        }
+        nav { display: flex; justify-content: space-between; padding: 20px 50px; background: rgba(0,0,0,0.5); border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .container { max-width: 1000px; margin: 50px auto; padding: 20px; }
+        .game-row { 
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; margin-bottom: 15px;
+            border: 1px solid rgba(255,255,255,0.05); transition: 0.3s;
+        }
+        .game-row:hover { border-color: #00f2ff; background: rgba(255,255,255,0.08); }
+        .play-btn { background: #00f2ff; border: none; padding: 10px 25px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .empty-msg { text-align: center; color: #888; margin-top: 100px; }
+        a { color: #00f2ff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="watermark">DEV</div>
+    <nav>
+        <h2 style="margin:0;">NEXUS <span style="color:#00f2ff">LIBRARY</span></h2>
+        <div>
+            <a href="/">Back to Store</a> | <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if orders %}
+            {% for order in orders %}
+            <div class="game-row">
+                <div>
+                    <span style="font-size: 1.4rem; font-weight: bold; display: block;">{{ order.game.title }}</span>
+                    <small style="color: #00f2ff;">{{ order.game.genre }}</small>
+                </div>
+                <div style="text-align: right;">
+                    <small style="color: #666; display: block; margin-bottom: 5px;">Owned since: {{ order.date_purchased.strftime('%Y-%m-%d') }}</small>
+                    <button class="play-btn">LAUNCH GAME</button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-msg">
+                <h3>Your library is empty...</h3>
+                <p>Visit the <a href="/">Store</a> to start your collection!</p>
+            </div>
+        {% endif %}
+    </div>
+    
+</body>
+</html>

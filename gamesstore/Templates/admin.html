@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Admin | Command Center</title>
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --danger: #ff4b4b;
+            --bg: #0b0e14;
+            --panel-bg: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body { 
+            background: var(--bg); 
+            color: white; 
+            font-family: 'Segoe UI', sans-serif; 
+            margin: 0; 
+            padding: 40px;
+            background-image: radial-gradient(circle at 50% 50%, #1a1f2c 0%, #0b0e14 100%);
+        }
+
+        /* --- JAINISH WATERMARK --- */
+        .watermark {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 15vw; font-weight: 900; color: rgba(255,255,255,0.02);
+            pointer-events: none; z-index: -1; white-space: nowrap;
+            user-select: none;
+        }
+
+        h1 { text-align: center; letter-spacing: 3px; margin-bottom: 10px; text-transform: uppercase; }
+        h1 span { color: var(--neon); }
+
+        .back-link { text-align: center; margin-bottom: 40px; }
+        .back-link a { color: var(--neon); text-decoration: none; font-weight: bold; font-size: 0.9rem; }
+        .back-link a:hover { text-decoration: underline; }
+
+        .panel { 
+            background: var(--panel-bg); 
+            padding: 30px; 
+            border-radius: 20px; 
+            border: 1px solid var(--border); 
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+        }
+
+        h2 { margin-top: 0; font-size: 1.3rem; color: var(--neon); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 20px; }
+
+        /* ADD GAME FORM */
+        .add-game-form { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; }
+        .form-group { flex: 1; min-width: 180px; }
+        label { display: block; font-size: 0.75rem; color: #888; margin-bottom: 5px; text-transform: uppercase; }
+        input, select {
+            width: 100%; padding: 12px; background: #161b22; border: 1px solid #30363d;
+            color: white; border-radius: 8px; outline: none; box-sizing: border-box; font-size: 0.9rem;
+        }
+        input:focus { border-color: var(--neon); box-shadow: 0 0 5px rgba(0, 242, 255, 0.2); }
+
+        /* TABLES & GRID */
+        .admin-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 30px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; color: #666; font-size: 0.7rem; text-transform: uppercase; padding: 10px; letter-spacing: 1px; }
+        td { padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+
+        /* BUTTONS */
+        .btn { 
+            padding: 10px 20px; border-radius: 8px; border: none; 
+            font-weight: bold; cursor: pointer; transition: 0.3s; text-decoration: none;
+            display: inline-block; text-align: center; font-size: 0.85rem;
+        }
+        .btn-primary { background: var(--neon); color: #0b0e14; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,242,255,0.3); }
+        
+        .btn-kick { background: rgba(255, 75, 75, 0.1); color: var(--danger); border: 1px solid var(--danger); padding: 5px 12px; }
+        .btn-kick:hover { background: var(--danger); color: white; }
+
+        .btn-delete { color: var(--danger); text-decoration: none; font-size: 0.75rem; font-weight: bold; }
+        .btn-delete:hover { text-decoration: underline; }
+
+        .btn-nuke { background: var(--danger); width: 100%; padding: 18px; font-size: 1.1rem; margin-top: 15px; color: white; }
+        .btn-nuke:hover { background: #ff1f1f; box-shadow: 0 0 20px rgba(255, 75, 75, 0.4); }
+
+        /* FLASH MESSAGES */
+        .flash {
+            background: rgba(0, 242, 255, 0.1); color: var(--neon);
+            padding: 15px; border-radius: 10px; margin-bottom: 25px; text-align: center;
+            border: 1px solid var(--neon); animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="watermark">JAINISH</div>
+
+    <h1>NEXUS <span>ADMIN PANEL</span></h1>
+    <div class="back-link">
+        <a href="/">← EXIT TO STOREFRONT</a>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="flash">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="panel" style="border-left: 5px solid var(--neon);">
+        <h2>➕ ADD NEW TITLE</h2>
+        <form action="/admin/add_game" method="POST" class="add-game-form">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" name="title" placeholder="Game Name" required>
+            </div>
+            <div class="form-group" style="flex: 0.5;">
+                <label>Genre</label>
+                <select name="genre">
+                    <option value="Action">Action</option>
+                    <option value="RPG">RPG</option>
+                    <option value="Simulation">Simulation</option>
+                    <option value="Strategy">Strategy</option>
+                    <option value="Adventure">Adventure</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex: 0.4;">
+                <label>Price ($)</label>
+                <input type="number" step="0.01" name="price" placeholder="59.99" required>
+            </div>
+            <div class="form-group">
+                <label>Cover Image URL</label>
+                <input type="text" name="image_url" placeholder="https://unsplash.com/..." required>
+            </div>
+            <button type="submit" class="btn btn-primary">ADD TO STORE</button>
+        </form>
+    </div>
+
+    <div class="admin-grid">
+        <div class="panel">
+            <h2>👤 USER DIRECTORY</h2>
+            <table>
+                <thead>
+                    <tr><th>Username</th><th>Wallet</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            <span style="font-weight: 600;">{{ user.username }}</span>
+                            {% if user.is_admin %}<br><small style="color:var(--neon);">SYSTEM ADMIN</small>{% endif %}
+                        </td>
+                        <td>${{ user.balance | round(2) }}</td>
+                        <td>
+                            {% if user.id != current_user.id %}
+                                <a href="/admin/delete_user/{{ user.id }}" 
+                                   class="btn btn-kick" 
+                                   onclick="return confirm('Kick this user? Their library will be wiped.')">KICK</a>
+                            {% else %}
+                                <span style="color: #444; font-size: 0.8rem;">YOU</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2>🎮 LIVE INVENTORY</h2>
+            <table>
+                <thead>
+                    <tr><th>Game Title</th><th>Quick Price Update</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for game in games %}
+                    <tr>
+                        <td>{{ game.title }}</td>
+                        <td>
+                            <form action="/admin/update_game/{{ game.id }}" method="POST" style="display:flex; gap:8px;">
+                                <input type="number" step="0.01" name="price" value="{{ game.price }}" style="width:75px; padding:6px; font-size:0.8rem;">
+                                <button type="submit" class="btn btn-primary" style="padding:5px 10px; font-size:0.7rem;">SET</button>
+                            </form>
+                        </td>
+                        <td>
+                            <a href="/admin/delete_game/{{ game.id }}" class="btn-delete" onclick="return confirm('Permanently remove this game from the store?')">REMOVE</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel" style="border: 1px solid var(--danger); background: rgba(255, 75, 75, 0.02); margin-top: 20px;">
+        <h2 style="color: var(--danger);">⚠️ SYSTEM MAINTENANCE</h2>
+        <p style="color: #888; font-size: 0.85rem; margin-bottom: 20px;">
+            Wiping the database will clear all <b>User Profiles</b> and <b>Purchase Histories</b>. 
+            The store will be restored to the 15 default real-world games and your Admin access will be reset.
+        </p>
+        <a href="/admin/reset_db" class="btn btn-nuke" onclick="return confirm('CRITICAL ACTION: This will delete everything in the database. Proceed?')">NUKE & RESET ENTIRE DATABASE</a>
+    </div>
+
+</body>
+</html>

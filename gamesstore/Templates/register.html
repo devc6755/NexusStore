@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Join Nexus</title>
+    <style>
+        body { 
+            background: #0b0e14; color: white; font-family: 'Segoe UI', sans-serif; 
+            display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0;
+        }
+        .register-card {
+            background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);
+            padding: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+            text-align: center; width: 320px;
+        }
+        h2 { margin-bottom: 25px; color: #00f2ff; }
+        input {
+            width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px;
+            border: none; background: rgba(255,255,255,0.1); color: white; outline: none;
+        }
+        button {
+            width: 100%; padding: 12px; margin-top: 20px; border-radius: 8px;
+            border: none; background: #00f2ff; color: #0b0e14; font-weight: bold;
+            cursor: pointer; transition: 0.3s;
+        }
+        button:hover { background: #00d8e4; transform: scale(1.02); }
+        a { color: #888; text-decoration: none; font-size: 0.9rem; margin-top: 15px; display: block; }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <h2>CREATE ACCOUNT</h2>
+        <form method="POST">
+            <input type="text" name="username" placeholder="Choose Username" required>
+            <input type="password" name="password" placeholder="Create Password" required>
+            <button type="submit">SIGN UP</button>
+        </form>
+        <a href="/login">Already have an account? Login</a>
+    </div>
+</body>
+</html>

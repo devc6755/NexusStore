@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Game Store | Premium Collection</title>
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --bg: #0b0e14;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.12);
+            --glass: blur(12px);
+        }
+
+        body { 
+            background: var(--bg); 
+            color: white; 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; 
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 50% 50%, #1a1f2c 0%, #0b0e14 100%);
+        }
+
+        /* --- DEV WATERMARK --- */
+        .watermark {
+            position: fixed; top: 50%; left: 50%; 
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 15vw; font-weight: 900; 
+            color: rgba(255, 255, 255, 0.02);
+            pointer-events: none; z-index: -1; 
+            white-space: nowrap; user-select: none;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 50px; background: rgba(0, 0, 0, 0.5); 
+            backdrop-filter: var(--glass); border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .logo { font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+        .logo span { color: var(--neon); }
+
+        .nav-links { display: flex; align-items: center; gap: 20px; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 500; transition: 0.3s; }
+        .nav-links a:hover { color: var(--neon); }
+
+        /* SECRET ADMIN SHORTCUT */
+        .admin-btn {
+            color: var(--neon) !important;
+            border: 1px solid var(--neon);
+            padding: 6px 15px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            background: rgba(0, 242, 255, 0.05);
+            font-weight: bold !important;
+        }
+        .admin-btn:hover { background: var(--neon) !important; color: black !important; }
+
+        .balance-pill { 
+            background: var(--neon); color: black; 
+            padding: 5px 15px; border-radius: 20px; font-weight: bold; 
+        }
+
+        /* --- SEARCH & FILTERS --- */
+        .controls {
+            max-width: 1200px; margin: 30px auto; padding: 0 20px;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;
+        }
+
+        #searchInput {
+            flex: 1; min-width: 300px; padding: 14px 20px; border-radius: 12px; 
+            border: 1px solid var(--border); background: var(--card-bg); 
+            color: white; outline: none; transition: 0.3s; font-size: 1rem;
+        }
+        #searchInput:focus { border-color: var(--neon); box-shadow: 0 0 15px rgba(0,242,255,0.2); }
+
+        .filter-group { display: flex; gap: 10px; }
+        .filter-btn {
+            background: var(--card-bg); border: 1px solid var(--border); color: white;
+            padding: 10px 18px; border-radius: 10px; cursor: pointer; transition: 0.3s;
+        }
+        .filter-btn.active, .filter-btn:hover { background: var(--neon); color: black; border-color: var(--neon); }
+
+        /* --- GAME GRID --- */
+        .container { max-width: 1200px; margin: 0 auto 60px; padding: 0 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px; }
+
+        .card {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px;
+            overflow: hidden; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: var(--glass); display: flex; flex-direction: column;
+        }
+        .card:hover { transform: translateY(-10px); border-color: var(--neon); box-shadow: 0 10px 30px rgba(0, 242, 255, 0.1); }
+        .card img { width: 100%; height: 200px; object-fit: cover; }
+        
+        .card-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+        .genre-badge { font-size: 0.7rem; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .price { color: var(--neon); font-size: 1.4rem; font-weight: 800; margin: 15px 0; }
+
+        .buy-btn {
+            width: 100%; background: transparent; border: 2px solid var(--neon);
+            color: var(--neon); padding: 12px; border-radius: 12px; cursor: pointer;
+            font-weight: bold; transition: 0.3s; margin-top: auto;
+        }
+        .buy-btn:hover { background: var(--neon); color: #0b0e14; }
+
+        /* Flash Messages */
+        .flash {
+            background: rgba(0, 242, 255, 0.1); color: var(--neon);
+            padding: 15px; border-radius: 10px; text-align: center;
+            margin-bottom: 30px; border: 1px solid var(--neon);
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="watermark"> DEV </div>
+
+    <nav>
+        <div class="logo">NEXUS<span>STORE</span></div>
+        <div class="nav-links">
+            {% if current_user.is_authenticated %}
+                
+                {% if current_user.is_admin %}
+                    <a href="/admin" class="admin-btn">⚙️ ADMIN PANEL</a>
+                {% endif %}
+
+                <span class="balance-pill">Wallet: $<span id="bal">{{ current_user.balance | round(2) }}</span></span>
+                <a href="/library">My Library</a>
+                <a href="/logout" style="color: #ff4b4b; margin-left: 10px;">Logout</a>
+            {% else %}
+                <a href="/login" style="color: var(--neon);">Login</a>
+                <a href="/register" style="border: 1px solid var(--neon); padding: 5px 15px; border-radius: 8px;">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="controls">
+        <input type="text" id="searchInput" placeholder="Search for games (e.g. Elden Ring, Wukong...)" onkeyup="filterGames()">
+        <div class="filter-group">
+            <button class="filter-btn active" onclick="setGenre('All')">All</button>
+            <button class="filter-btn" onclick="setGenre('Action')">Action</button>
+            <button class="filter-btn" onclick="setGenre('RPG')">RPG</button>
+            <button class="filter-btn" onclick="setGenre('Simulation')">Simulation</button>
+            <button class="filter-btn" onclick="setGenre('Strategy')">Strategy</button>
+        </div>
+    </div>
+
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div class="flash">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="grid" id="gameGrid">
+            {% for game in games %}
+            <div class="card" data-title="{{ game.title.lower() }}" data-genre="{{ game.genre }}">
+                <img src="{{ game.image_url }}" alt="Game Cover">
+                <div class="card-body">
+                    <span class="genre-badge">{{ game.genre }}</span>
+                    <h3 style="margin: 0; font-size: 1.25rem;">{{ game.title }}</h3>
+                    <div class="price">${{ game.price }}</div>
+                    <button class="buy-btn" data-id="{{ game.id }}">PURCHASE</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div style="margin-top: 50px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; text-align: center;">
+        <h4 style="color: #ff4b4b;">Privacy Settings</h4>
+        <p style="color: #888; font-size: 0.8rem;">Deleting your account will remove all purchased games and wallet balance.</p>
+    
+        <form action="/delete_my_account" method="POST" onsubmit="return confirm('Are you absolutely sure? This cannot be undone!')">
+            <button type="submit" style="background:none; border: 1px solid #ff4b4b; color: #ff4b4b; padding: 10px 20px; border-radius: 8px; cursor: pointer;">
+                DELETE MY ACCOUNT PERMANENTLY
+            </button>
+        </form>
+    </div>
+
+    <script>
+    let currentGenre = 'All';
+
+    function setGenre(genre) {
+        currentGenre = genre;
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.innerText === genre);
+        });
+        filterGames();
+    }
+
+    function filterGames() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const cards = document.querySelectorAll('.card');
+
+        cards.forEach(card => {
+            const title = card.getAttribute('data-title') || "";
+            const genre = card.getAttribute('data-genre') || "";
+
+            const matchesSearch = title.includes(query);
+            const matchesGenre = currentGenre === 'All' || genre.toLowerCase() === currentGenre.toLowerCase();
+
+            if (matchesSearch && matchesGenre) {
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+    }
+
+    async function buyGame(gameId) {
+        const response = await fetch('/api/buy/' + gameId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+        if (response.redirected) {
+            alert("Please log in to purchase games!");
+            window.location.href = "/login";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+            document.getElementById('bal').innerText = data.balance.toFixed(2);
+            alert("✨ Purchase Successful!");
+        } else {
+            alert("❌ Error: " + data.error);
+        }
+    }
+
+    
+    document.querySelectorAll('.buy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const gameId = btn.getAttribute('data-id');
+            buyGame(gameId);
+        });
+    });
+</script>
+</body>
+</html>
